@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+dist/
+*.user
+~$*
+*.SLDPRT
+*.SLDASM
+*.swp
+# SOLIDWORKS 付属の DLL は各自の PC のものを参照する（再配布しない）
+SolidWorks.Interop.*.dll
+# 手元の作業メモ
+PROGRESS.md

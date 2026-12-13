@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\GearGen\GearGeometry.cs" Link="GearGeometry.cs" />
+    <Compile Include="..\GearGen\GearShape.cs" Link="GearShape.cs" />
+    <Compile Include="..\GearGen\InternalGearGeometry.cs" Link="InternalGearGeometry.cs" />
+    <Compile Include="..\GearGen\PlanetarySet.cs" Link="PlanetarySet.cs" />
+  </ItemGroup>
+</Project>
