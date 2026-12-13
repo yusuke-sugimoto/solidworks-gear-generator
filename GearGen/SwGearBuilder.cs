@@ -186,7 +186,9 @@ namespace GearGen
                     doc.ClearSelection2(true);
                     gapSketch.Select2(false, 1);
                     path.Select2(true, 4);
-                    cut = doc.FeatureManager.InsertCutSwept5(false, true, swTwistControlConstantTwistAlongPath, false, false, 0, 0,
+                    // 中心に穴がない歯車で「端面に整列」をオンにすると、ねじれが無視されて平歯になる（R2027x 実機で確認）
+                    bool alignEnds = g.BlankHoleRadius > 0;
+                    cut = doc.FeatureManager.InsertCutSwept5(false, alignEnds, swTwistControlConstantTwistAlongPath, false, false, 0, 0,
                         false, 0, 0, 0, 0, false, true, Math.Abs(g.TwistAngle), true, false, false, false, false, 0, 0);
                     if (cut != null && g.TwistAngle < 0) ReverseTwist(cut);
                 }
@@ -221,6 +223,7 @@ namespace GearGen
                 WriteProperties(g);
                 doc.ClearSelection2(true);
                 doc.ForceRebuild3(false);
+                CheckTwist(g);
                 doc.ViewZoomtofit2();
                 log("完了しました。");
             }
@@ -229,6 +232,19 @@ namespace GearGen
                 SwBusy.Quiet(() => sm.AddToDB = oldAddToDb);
                 SwBusy.Quiet(() => app.SetUserPreferenceToggle(swInputDimValOnCreate, oldInputDim));
             }
+        }
+
+        /// <summary>できた歯の先端が、反対側の端面で計算どおりの角度にあるかを測る。SOLIDWORKS はねじれを無視してもエラーを出さない。</summary>
+        void CheckTwist(GearShape g)
+        {
+            if (Math.Abs(g.TwistAngle) < 1e-12) return;
+            var bodies = (object[])((PartDoc)doc).GetBodies2(0, false);
+            if (bodies == null || bodies.Length != 1) throw new InvalidOperationException("歯車が1つのかたまりになっていません。");
+            int n; double err, errReverse;
+            SwInspector.TipError((Body2)bodies[0], g, g.P.FaceWidth, out n, out err, out errReverse);
+            if (n == 0) throw new InvalidOperationException("歯のねじれを確認できませんでした（端面に歯先が見つかりません）。");
+            if (err > 1e-3) throw new InvalidOperationException("歯のねじれが計算どおりになっていません（ずれ " + F(err * 180 / Math.PI) + "°）。この部品は使わないでください。");
+            log("  歯のねじれを確認しました。");
         }
 
         /// <summary>

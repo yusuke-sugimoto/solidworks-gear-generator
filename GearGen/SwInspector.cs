@@ -44,22 +44,10 @@ namespace GearGen
             log(string.Format(CultureInfo.InvariantCulture, "  {0} 体積 {1:0.0000} mm3 / 計算 {2:0.0000} mm3 / 差 {3:+0.0000%;-0.0000%}", vOk ? "ok" : "NG", vol, expect, rel));
 
             // 歯先の角（半径 Ra の頂点）の角度を両端面で調べる
-            Vec2 tip = g.TipPoint;
-            double gamma = Math.Atan2(tip.X, tip.Y);
             foreach (double z in new[] { 0.0, g.P.FaceWidth })
             {
-                int n = 0; double worst = 0, worstRev = 0;
-                double tw = g.TwistAngle * z / g.P.FaceWidth;
-                foreach (object o in (object[])body.GetVertices())
-                {
-                    var p = (double[])((Vertex)o).GetPoint();
-                    double x = p[0] * 1000, y = p[1] * 1000;
-                    if (Math.Abs(p[2] * 1000 - z) > 1e-4 || Math.Abs(Math.Sqrt(x * x + y * y) - g.Ra) > 1e-3) continue;
-                    n++;
-                    double a = Math.Atan2(y, x);
-                    worst = Math.Max(worst, Err(a, tw, gamma, g.Z));
-                    worstRev = Math.Max(worstRev, Err(a, -tw, gamma, g.Z));
-                }
+                int n; double worst, worstRev;
+                TipError(body, g, z, out n, out worst, out worstRev);
                 bool zOk = n == 2 * g.Z && worst < 1e-4;
                 ok &= zOk;
                 log(string.Format(CultureInfo.InvariantCulture, "  {0} z={1}: 歯先の角 {2} 個（期待 {3}）, 角度誤差 最大 {4:0.0e+0} rad（逆ねじれと仮定した場合 {5:0.0e+0}）",
@@ -74,6 +62,24 @@ namespace GearGen
             }
             log(ok ? "検査 合格" : "検査 不合格");
             return ok;
+        }
+
+        /// <summary>高さ z [mm] の面にある歯先の角の数と、計算上の角度からの最大のずれ [rad]（worstRev は逆ねじれと仮定した場合）。</summary>
+        public static void TipError(Body2 body, GearShape g, double z, out int n, out double worst, out double worstRev)
+        {
+            n = 0; worst = 0; worstRev = 0;
+            Vec2 tip = g.TipPoint;
+            double gamma = Math.Atan2(tip.X, tip.Y), tw = g.TwistAngle * z / g.P.FaceWidth;
+            foreach (object o in (object[])body.GetVertices())
+            {
+                var p = (double[])((Vertex)o).GetPoint();
+                double x = p[0] * 1000, y = p[1] * 1000;
+                if (Math.Abs(p[2] * 1000 - z) > 1e-4 || Math.Abs(Math.Sqrt(x * x + y * y) - g.Ra) > 1e-3) continue;
+                n++;
+                double a = Math.Atan2(y, x);
+                worst = Math.Max(worst, Err(a, tw, gamma, g.Z));
+                worstRev = Math.Max(worstRev, Err(a, -tw, gamma, g.Z));
+            }
         }
 
         static void CheckSketch(Feature f, ref bool ok, Action<string> log)
