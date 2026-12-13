@@ -67,6 +67,14 @@ static class Program
         Planet("12/30/72 x4 遊星衝突", new PlanetaryParams { Sun = 12, Planet = 30, Ring = 72, Count = 4 }, false);
         Planet("穴が大きすぎる", new PlanetaryParams { PlanetBore = 15 }, false);
 
+        Planet("9/9/27 x3 β=20 山歯", new PlanetaryParams { Sun = 9, Planet = 9, Ring = 27, HelixAngleDeg = 20, Herringbone = true, FaceWidth = 15, Backlash = 0.25, SunBore = 0, PlanetBore = 3 }, true);
+        var hb = new GearGeometry(new GearParams { Teeth = 9, HelixAngleDeg = 20, FaceWidth = 15, Herringbone = true });
+        var half = new GearGeometry(new GearParams { Teeth = 9, HelixAngleDeg = 20, FaceWidth = 7.5 });
+        Expect("山歯: 片側は半分の幅のはすばと同じで、中央を境に対称",
+            hb.IsHerringbone && Math.Abs(hb.TwistAngle - half.TwistAngle) < 1e-12 && Math.Abs(hb.TwistAt(7.5) - half.TwistAngle) < 1e-12
+            && Math.Abs(hb.TwistAt(15)) < 1e-12 && Math.Abs(hb.TwistAt(5) - hb.TwistAt(10)) < 1e-12 && Math.Abs(hb.TwistAt(5) - half.TwistAt(5)) < 1e-12);
+        Expect("山歯: ねじれ角 0 なら平歯車として扱う", !new GearGeometry(new GearParams { Herringbone = true }).IsHerringbone);
+
         // 位相をわざと半ピッチずらすと検出できるか（チェック自体の確認）
         var ps = new PlanetarySet(new PlanetaryParams());
         var pl = ps.Place(0); pl[2].Rotation += Math.PI / 18;

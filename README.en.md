@@ -12,7 +12,7 @@ Tooth profiles are drawn with exact involute and trochoid equations (equation-dr
 
 ## Features
 
-- External and internal gears, spur and helical (right / left hand)
+- External and internal gears, spur, helical (right / left hand) and herringbone (double helical)
 - Profile shift, backlash, root fillet and undercut (external gears match the shape a rack cutter would generate)
 - Planetary gear sets
   - Change any tooth count or the reduction ratio and the rest is recalculated; each value can be locked

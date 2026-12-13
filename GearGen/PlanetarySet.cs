@@ -15,6 +15,7 @@ namespace GearGen
         public bool LockSun, LockPlanet, LockRing, LockRatio;
         public double RatioTolerance = 0.03;    // 減速比を固定したときに許す誤差
         public double Module = 1, PressureAngleDeg = 20, HelixAngleDeg = 0, FaceWidth = 10, Backlash = 0.15;
+        public bool Herringbone = false;        // 山歯（歯幅は全体）
         public double SunBore = 5, PlanetBore = 5, RimThickness = 5;
 
         public double ActualRatio { get { return 1.0 + (double)Ring / Sun; } }
@@ -129,7 +130,7 @@ namespace GearGen
             return new GearParams
             {
                 Teeth = z, Module = P.Module, PressureAngleDeg = P.PressureAngleDeg, HelixAngleDeg = P.HelixAngleDeg,
-                LeftHand = left, FaceWidth = P.FaceWidth, Backlash = P.Backlash, BoreDiameter = bore,
+                LeftHand = left, Herringbone = P.Herringbone, FaceWidth = P.FaceWidth, Backlash = P.Backlash, BoreDiameter = bore,
             };
         }
 

@@ -7,7 +7,7 @@
     <AssemblyName>GearGen.AddIn</AssemblyName>
     <RootNamespace>GearGen.AddIn</RootNamespace>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>歯車ジェネレーター</Product>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SwApi>C:\Program Files\Dassault Systemes\SOLIDWORKS 3DEXPERIENCE R2027x\SOLIDWORKS\api\redist</SwApi>

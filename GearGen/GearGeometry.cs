@@ -13,7 +13,8 @@ namespace GearGen
         public int Teeth = 20;                 // 歯数 z
         public double PressureAngleDeg = 20.0; // 歯直角圧力角 αn
         public double HelixAngleDeg = 0.0;     // ねじれ角 β（0 = 平歯車）
-        public bool LeftHand = false;          // 左ねじれ
+        public bool LeftHand = false;          // 左ねじれ（山歯では手前 = 基準面側の半分）
+        public bool Herringbone = false;       // 山歯（歯幅の中央で折り返す。歯幅 b は全体）
         public double FaceWidth = 10.0;        // 歯幅 b
         public double ProfileShift = 0.0;      // 転位係数 x（歯直角）
         public double Backlash = 0.0;          // 円周方向バックラッシュ（基準円上、この歯車の歯厚を j/2 減らす）

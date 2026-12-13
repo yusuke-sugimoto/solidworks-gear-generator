@@ -154,7 +154,7 @@ namespace GearGen
                 if (g.BlankHoleRadius > 0) CreateDimensionedCircle(g.BlankHoleRadius);
                 Feature blankSketch = EndSketch("ブランクスケッチ");
                 blankSketch.Select2(false, 0);
-                Feature blank = doc.FeatureManager.FeatureExtrusion3(true, false, false, swEndCondBlind, 0, g.P.FaceWidth * MM, 0,
+                Feature blank = doc.FeatureManager.FeatureExtrusion3(true, false, false, swEndCondBlind, 0, g.HelixWidth * MM, 0,
                     false, false, false, false, 0, 0, false, false, false, false, true, true, true, 0, 0, false);
                 if (blank == null) throw new InvalidOperationException("ブランクの押し出しに失敗しました。");
                 blank.Name = "歯車ブランク";
@@ -182,7 +182,7 @@ namespace GearGen
                 else
                 {
                     log(string.Format(CultureInfo.InvariantCulture, "歯溝をねじり付きスイープカット中…（ねじれ {0:0.###}°）", g.TwistAngle * 180 / Math.PI));
-                    Feature path = MakeAxisPath(g.P.FaceWidth * MM);
+                    Feature path = MakeAxisPath(g.HelixWidth * MM);
                     doc.ClearSelection2(true);
                     gapSketch.Select2(false, 1);
                     path.Select2(true, 4);
@@ -211,7 +211,10 @@ namespace GearGen
                 if (pattern == null) throw new InvalidOperationException("円形パターンの作成に失敗しました。");
                 pattern.Name = "歯溝パターン";
 
-                // 5. 基準円（参照用）
+                // 5. 山歯: 半分の幅で作った歯車を端面でミラーして、1つにつなげる
+                if (g.IsHerringbone) MirrorHalf(g);
+
+                // 6. 基準円（参照用）
                 if (drawPitchCircle)
                 {
                     StartSketch(front);
@@ -234,16 +237,47 @@ namespace GearGen
             }
         }
 
+        /// <summary>今あるボディを、基準面と反対側の端面でミラーして結合する。</summary>
+        void MirrorHalf(GearShape g)
+        {
+            log("端面でミラーして山歯にしています…");
+            var bodies = (object[])((PartDoc)doc).GetBodies2(0, false);
+            if (bodies == null || bodies.Length != 1) throw new InvalidOperationException("山歯の半分が1つのかたまりになっていません。");
+            var body = (Body2)bodies[0];
+            Face2 end = null;
+            foreach (object o in (object[])body.GetFaces())
+            {
+                var f = (Face2)o;
+                var surface = (Surface)f.GetSurface();
+                if (!surface.IsPlane()) continue;
+                var plane = (double[])surface.PlaneParams; // 法線 xyz、平面上の点 xyz（GetBox は実際より大きめになるため使わない）
+                if (Math.Abs(plane[2]) > 0.999999 && Math.Abs(plane[5] - g.HelixWidth * MM) < 1e-7) { end = f; break; }
+            }
+            if (end == null) throw new InvalidOperationException("山歯の折り返しになる端面が見つかりません。");
+            doc.ClearSelection2(true);
+            SelectData face = ((SelectionMgr)doc.SelectionManager).CreateSelectData(), solid = ((SelectionMgr)doc.SelectionManager).CreateSelectData();
+            face.Mark = 2; solid.Mark = 256;
+            ((Entity)end).Select4(false, face);
+            body.Select2(true, solid);
+            Feature mirror = doc.FeatureManager.InsertMirrorFeature2(true, false, true, false, 0);
+            if (mirror == null) throw new InvalidOperationException("山歯のミラーに失敗しました。");
+            mirror.Name = "山歯ミラー";
+            doc.ClearSelection2(true);
+        }
+
         /// <summary>できた歯の先端が、反対側の端面で計算どおりの角度にあるかを測る。SOLIDWORKS はねじれを無視してもエラーを出さない。</summary>
         void CheckTwist(GearShape g)
         {
             if (Math.Abs(g.TwistAngle) < 1e-12) return;
             var bodies = (object[])((PartDoc)doc).GetBodies2(0, false);
             if (bodies == null || bodies.Length != 1) throw new InvalidOperationException("歯車が1つのかたまりになっていません。");
-            int n; double err, errReverse;
-            SwInspector.TipError((Body2)bodies[0], g, g.P.FaceWidth, out n, out err, out errReverse);
-            if (n == 0) throw new InvalidOperationException("歯のねじれを確認できませんでした（端面に歯先が見つかりません）。");
-            if (err > 1e-3) throw new InvalidOperationException("歯のねじれが計算どおりになっていません（ずれ " + F(err * 180 / Math.PI) + "°）。この部品は使わないでください。");
+            foreach (double z in g.IsHerringbone ? new[] { g.HelixWidth, g.P.FaceWidth } : new[] { g.P.FaceWidth })
+            {
+                int n; double err, errReverse;
+                SwInspector.TipError((Body2)bodies[0], g, z, out n, out err, out errReverse);
+                if (n == 0) throw new InvalidOperationException("歯のねじれを確認できませんでした（高さ " + F(z) + " mm に歯先が見つかりません）。");
+                if (err > 1e-3) throw new InvalidOperationException("歯のねじれが計算どおりになっていません（ずれ " + F(err * 180 / Math.PI) + "°）。この部品は使わないでください。");
+            }
             log("  歯のねじれを確認しました。");
         }
 
@@ -488,7 +522,7 @@ namespace GearGen
             add("歯車_モジュール", F(g.Mn));
             add("歯車_歯数", g.Z.ToString(CultureInfo.InvariantCulture));
             add("歯車_圧力角", F(g.P.PressureAngleDeg));
-            add("歯車_ねじれ角", F(g.P.HelixAngleDeg) + (g.P.HelixAngleDeg > 0 ? (g.P.LeftHand ? " 左" : " 右") : ""));
+            add("歯車_ねじれ角", F(g.P.HelixAngleDeg) + (g.P.HelixAngleDeg > 0 ? (g.P.LeftHand ? " 左" : " 右") : "") + (g.IsHerringbone ? "（山歯・手前側）" : ""));
             add("歯車_転位係数", F(g.P.ProfileShift));
             add("歯車_バックラッシュ", F(g.P.Backlash));
             add("歯車_基準円直径", F(2 * g.R));

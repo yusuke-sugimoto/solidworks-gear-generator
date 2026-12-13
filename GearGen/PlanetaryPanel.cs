@@ -12,7 +12,7 @@ namespace GearGen
     public class PlanetaryPanel : UserControl
     {
         readonly NumericUpDown nSun, nPlanet, nRing, nRatio, nCount, nTol, nModule, nPressure, nHelix, nWidth, nBacklash, nSunBore, nPlanetBore, nRim;
-        readonly CheckBox kSun, kPlanet, kRing, kRatio;
+        readonly CheckBox kSun, kPlanet, kRing, kRatio, kHerringbone;
         readonly TextBox folder, logBox;
         readonly RichTextBox result;
         readonly Button btnBuild;
@@ -36,7 +36,9 @@ namespace GearGen
             nModule = MainForm.Num(grid, "モジュール m", 0.05m, 50, 1, 3, 0.25m);
             nPressure = MainForm.Num(grid, "圧力角 α [°]", 5, 40, 20, 2, 0.5m);
             nHelix = MainForm.Num(grid, "ねじれ角 β [°]（0=平歯車）", 0, 45, 0, 2, 1);
-            nWidth = MainForm.Num(grid, "歯幅 b [mm]", 0.1m, 10000, 10, 3, 1);
+            kHerringbone = new CheckBox { Text = "山歯（中央で折り返す）", AutoSize = true, Enabled = false };
+            MainForm.Row(grid, "", kHerringbone);
+            nWidth = MainForm.Num(grid, "歯幅 b [mm]（山歯は全体）", 0.1m, 10000, 10, 3, 1);
             nBacklash = MainForm.Num(grid, "バックラッシュ j [mm]", 0, 10, 0.15m, 3, 0.01m);
             nSunBore = MainForm.Num(grid, "太陽の軸穴径 [mm]（0=なし）", 0, 10000, 5, 3, 1);
             nPlanetBore = MainForm.Num(grid, "遊星の軸穴径 [mm]（0=なし）", 0, 10000, 5, 3, 1);
@@ -67,6 +69,8 @@ namespace GearGen
             nCount.ValueChanged += (s, e) => Solve(PlanetaryField.Other);
             nTol.ValueChanged += (s, e) => Solve(PlanetaryField.Other);
             foreach (var n in new[] { nModule, nPressure, nHelix, nWidth, nBacklash, nSunBore, nPlanetBore, nRim }) n.ValueChanged += (s, e) => ShowResult();
+            nHelix.ValueChanged += (s, e) => kHerringbone.Enabled = nHelix.Value > 0;
+            kHerringbone.CheckedChanged += (s, e) => ShowResult();
             ShowResult();
         }
 
@@ -89,7 +93,7 @@ namespace GearGen
             {
                 Sun = (int)nSun.Value, Planet = (int)nPlanet.Value, Ring = (int)nRing.Value, Ratio = (double)nRatio.Value, Count = (int)nCount.Value,
                 LockSun = kSun.Checked, LockPlanet = kPlanet.Checked, LockRing = kRing.Checked, LockRatio = kRatio.Checked, RatioTolerance = (double)nTol.Value / 100,
-                Module = (double)nModule.Value, PressureAngleDeg = (double)nPressure.Value, HelixAngleDeg = (double)nHelix.Value, FaceWidth = (double)nWidth.Value,
+                Module = (double)nModule.Value, PressureAngleDeg = (double)nPressure.Value, HelixAngleDeg = (double)nHelix.Value, Herringbone = kHerringbone.Checked && nHelix.Value > 0, FaceWidth = (double)nWidth.Value,
                 Backlash = (double)nBacklash.Value, SunBore = (double)nSunBore.Value, PlanetBore = (double)nPlanetBore.Value, RimThickness = (double)nRim.Value,
             };
         }

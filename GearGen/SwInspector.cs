@@ -43,12 +43,14 @@ namespace GearGen
             ok &= vOk;
             log(string.Format(CultureInfo.InvariantCulture, "  {0} 体積 {1:0.0000} mm3 / 計算 {2:0.0000} mm3 / 差 {3:+0.0000%;-0.0000%}", vOk ? "ok" : "NG", vol, expect, rel));
 
-            // 歯先の角（半径 Ra の頂点）の角度を両端面で調べる
-            foreach (double z in new[] { 0.0, g.P.FaceWidth })
+            // 歯先の角（半径 Ra の頂点）の角度を両端面と山歯の折り返しで調べる
+            foreach (double z in g.IsHerringbone ? new[] { 0.0, g.HelixWidth, g.P.FaceWidth } : new[] { 0.0, g.P.FaceWidth })
             {
                 int n; double worst, worstRev;
                 TipError(body, g, z, out n, out worst, out worstRev);
-                bool zOk = n == 2 * g.Z && worst < 1e-4;
+                // 山歯の折り返しは、ミラーした面どうしの継ぎ目で数 µm ずれる
+                bool fold = g.IsHerringbone && z == g.HelixWidth;
+                bool zOk = n == 2 * g.Z && worst < (fold ? 1e-3 : 1e-4);
                 ok &= zOk;
                 log(string.Format(CultureInfo.InvariantCulture, "  {0} z={1}: 歯先の角 {2} 個（期待 {3}）, 角度誤差 最大 {4:0.0e+0} rad（逆ねじれと仮定した場合 {5:0.0e+0}）",
                     zOk ? "ok" : "NG", z, n, 2 * g.Z, worst, worstRev));
@@ -69,12 +71,12 @@ namespace GearGen
         {
             n = 0; worst = 0; worstRev = 0;
             Vec2 tip = g.TipPoint;
-            double gamma = Math.Atan2(tip.X, tip.Y), tw = g.TwistAngle * z / g.P.FaceWidth;
+            double gamma = Math.Atan2(tip.X, tip.Y), tw = g.TwistAt(z);
             foreach (object o in (object[])body.GetVertices())
             {
                 var p = (double[])((Vertex)o).GetPoint();
                 double x = p[0] * 1000, y = p[1] * 1000;
-                if (Math.Abs(p[2] * 1000 - z) > 1e-4 || Math.Abs(Math.Sqrt(x * x + y * y) - g.Ra) > 1e-3) continue;
+                if (Math.Abs(p[2] * 1000 - z) > 1e-3 || Math.Abs(Math.Sqrt(x * x + y * y) - g.Ra) > 1e-3) continue;
                 n++;
                 double a = Math.Atan2(y, x);
                 worst = Math.Max(worst, Err(a, tw, gamma, g.Z));

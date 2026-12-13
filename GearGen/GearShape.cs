@@ -29,7 +29,17 @@ namespace GearGen
         public double Rf;           // 歯底円半径（内歯車では外側）
         public double S;            // 基準円上の円弧歯厚（正面、バックラッシュ込み）
         public double TipThickness; // 歯先円上の円弧歯厚
-        public double TwistAngle;   // 歯幅 b でのねじれ角 [rad]（+ = 右ねじれ）
+        public double TwistAngle;   // 幅 HelixWidth でのねじれ角 [rad]（+ = 右ねじれ）
+
+        /// <summary>山歯として作るか（ねじれ角 0 では平歯車と同じなので false）。</summary>
+        public bool IsHerringbone { get { return P.Herringbone && Beta > 0; } }
+        /// <summary>同じ向きにねじれ続ける幅 [mm]。山歯では歯幅の半分。</summary>
+        public double HelixWidth { get { return IsHerringbone ? P.FaceWidth / 2.0 : P.FaceWidth; } }
+        /// <summary>基準面から高さ z [mm] の断面のねじれ [rad]。</summary>
+        public double TwistAt(double z)
+        {
+            return TwistAngle * (IsHerringbone && z > HelixWidth ? P.FaceWidth - z : z) / HelixWidth;
+        }
         public readonly List<string> Warnings = new List<string>();
 
         protected GearShape(GearParams p)
@@ -52,7 +62,7 @@ namespace GearGen
             AlphaT = Math.Atan(Math.Tan(AlphaN) / Math.Cos(Beta));
             R = Z * Mt / 2.0;
             Rb = R * Math.Cos(AlphaT);
-            TwistAngle = (p.LeftHand ? -1.0 : 1.0) * p.FaceWidth * Math.Tan(Beta) / R;
+            TwistAngle = (p.LeftHand ? -1.0 : 1.0) * HelixWidth * Math.Tan(Beta) / R;
         }
 
         public static GearShape Create(GearParams p)

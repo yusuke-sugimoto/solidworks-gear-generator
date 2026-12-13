@@ -85,6 +85,7 @@ namespace GearGen
                     case "alpha": p.PressureAngleDeg = d(); break;
                     case "beta": p.HelixAngleDeg = d(); break;
                     case "left": p.LeftHand = v == "1"; break;
+                    case "herringbone": p.Herringbone = v == "1"; break;
                     case "b": p.FaceWidth = d(); break;
                     case "x": p.ProfileShift = d(); break;
                     case "j": p.Backlash = d(); break;

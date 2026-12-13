@@ -12,7 +12,7 @@ namespace GearGen
     {
         readonly NumericUpDown nModule, nTeeth, nPressure, nHelix, nWidth, nShift, nBacklash, nHa, nHf, nRho, nBore, nRim, nMateZ, nMateX;
         readonly ComboBox cHand, cType;
-        readonly CheckBox chkNewDoc, chkPitch;
+        readonly CheckBox chkNewDoc, chkPitch, chkHerringbone;
         readonly TextBox info, logBox;
         readonly Button btnBuild, btnMinShift;
 
@@ -44,7 +44,9 @@ namespace GearGen
             cHand.Items.AddRange(new object[] { "右ねじれ", "左ねじれ" });
             cHand.SelectedIndex = 0;
             Row(grid, "ねじれ方向", cHand);
-            nWidth = Num(grid, "歯幅 b [mm]", 0.1m, 10000, 10, 3, 1);
+            chkHerringbone = new CheckBox { Text = "山歯（中央で折り返す）", AutoSize = true };
+            Row(grid, "", chkHerringbone);
+            nWidth = Num(grid, "歯幅 b [mm]（山歯は全体）", 0.1m, 10000, 10, 3, 1);
 
             var shiftPanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
             nShift = new NumericUpDown { Minimum = -2, Maximum = 3, DecimalPlaces = 3, Increment = 0.05m, Width = 100 };
@@ -93,6 +95,7 @@ namespace GearGen
             foreach (Control c in new Control[] { nModule, nTeeth, nPressure, nHelix, nWidth, nShift, nBacklash, nHa, nHf, nRho, nBore, nRim, nMateZ, nMateX })
                 ((NumericUpDown)c).ValueChanged += (s, e) => UpdateInfo();
             cHand.SelectedIndexChanged += (s, e) => UpdateInfo();
+            chkHerringbone.CheckedChanged += (s, e) => UpdateInfo();
             cType.SelectedIndexChanged += (s, e) => TypeChanged();
             UpdateInfo();
         }
@@ -128,6 +131,7 @@ namespace GearGen
                 PressureAngleDeg = (double)nPressure.Value,
                 HelixAngleDeg = (double)nHelix.Value,
                 LeftHand = cHand.SelectedIndex == 1,
+                Herringbone = chkHerringbone.Checked && nHelix.Value > 0,
                 FaceWidth = (double)nWidth.Value,
                 ProfileShift = (double)nShift.Value,
                 Backlash = (double)nBacklash.Value,
@@ -175,7 +179,7 @@ namespace GearGen
             bool ring = cType.SelectedIndex == 1;
             nBore.Enabled = btnMinShift.Enabled = !ring;
             nRim.Enabled = ring;
-            cHand.Enabled = nHelix.Value > 0;
+            cHand.Enabled = chkHerringbone.Enabled = nHelix.Value > 0;
             try
             {
                 var g = GearShape.Create(ReadParams());
@@ -191,7 +195,7 @@ namespace GearGen
                     L("正面モジュール", g.Mt, "");
                     L("正面圧力角", g.AlphaT * 180 / Math.PI, "°");
                     L("リード", Math.PI * 2 * g.R / Math.Tan(g.Beta), "mm");
-                    L("歯幅でのねじれ", Math.Abs(g.TwistAngle) * 180 / Math.PI, "°");
+                    L(g.IsHerringbone ? "片側のねじれ" : "歯幅でのねじれ", Math.Abs(g.TwistAngle) * 180 / Math.PI, "°");
                 }
                 L("円弧歯厚 s", g.S, "mm");
                 L("歯先厚 sa", g.TipThickness, "mm");
@@ -221,7 +225,7 @@ namespace GearGen
                             sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "⚠ 干渉あり: 歯が最大 {0:0.###} mm ぶつかります。\r\n   歯末のたけ係数を下げる、転位係数を上げる、歯数差を大きくする、のいずれかを試してください。", pen));
                         else sb.AppendLine("干渉: なし");
                     }
-                    if (g.Beta > 0) sb.AppendLine(ring ? "相手のねじれ方向: 同じ向き" : "相手のねじれ方向: 逆向き");
+                    if (g.Beta > 0) sb.AppendLine((ring ? "相手のねじれ方向: 同じ向き" : "相手のねじれ方向: 逆向き") + (g.IsHerringbone ? "（相手も山歯にする）" : ""));
                 }
                 catch (ArgumentException ex) { sb.AppendLine("相手との計算: " + ex.Message); }
 
