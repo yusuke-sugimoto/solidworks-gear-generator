@@ -32,7 +32,7 @@ SOLIDWORKS（ソリッドワークス）で、平歯車・はすば歯車（ヘ�
 
 ## インストール
 
-1. Releases から ZIP をダウンロードし、**すべて展開**します。
+1. [Releases](https://github.com/yusuke-sugimoto/solidworks-gear-generator/releases/latest) から ZIP をダウンロードし、**すべて展開**します。
 2. SOLIDWORKS を終了します。
 3. `install.bat` をダブルクリックし、管理者の確認画面で「はい」を選びます。
 4. SOLIDWORKS を起動すると、「ツール」メニューに「歯車ジェネレーター」が出ます。部品かアセンブリを開くと、リボンに「歯車」タブも出ます。

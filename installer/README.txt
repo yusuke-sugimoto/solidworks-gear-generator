@@ -21,4 +21,4 @@ uninstall.bat を実行してください。作った歯車のファイルは残
 【ライセンス】
 GNU GPL v3 またはそれ以降（LICENSE.txt、LICENSE-EXCEPTION.md）。無保証です。
 自由に使えて、報告も要りません。人に配るときは、ソースコードも同じ条件で提供してください。
-ソースコード: GitHub の solidworks-gear-generator
+ソースコード: https://github.com/yusuke-sugimoto/solidworks-gear-generator

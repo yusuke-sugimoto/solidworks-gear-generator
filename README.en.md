@@ -30,7 +30,7 @@ Tooth profiles are drawn with exact involute and trochoid equations (equation-dr
 
 ## Install
 
-1. Download the ZIP from Releases and extract all of it.
+1. Download the ZIP from [Releases](https://github.com/yusuke-sugimoto/solidworks-gear-generator/releases/latest) and extract all of it.
 2. Close SOLIDWORKS.
 3. Run `install.bat` and accept the administrator prompt.
 4. Start SOLIDWORKS and open **歯車ジェネレーター** from the Tools menu, or from the **歯車** ribbon tab when a part or assembly is open.
