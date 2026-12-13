@@ -26,6 +26,7 @@ Tooth profiles are drawn with exact involute and trochoid equations (equation-dr
 
 - 64-bit Windows with .NET Framework 4.8
 - SOLIDWORKS: bring whichever edition you like. It has only been tested on the Windows version of **SOLIDWORKS for Makers** (Design Professional for Makers 2027 SP0, 3DEXPERIENCE R2027x). Browser-based apps such as xDesign are not supported.
+- The official [for Makers FAQ](https://www.solidworks.com/solution/solidworks-makers/3dexperience-solidworks-makers) says the product is not compatible with third-party add-ins. The add-in worked in the tested environment, but do not expect vendor support. You can also skip the add-in and run `GearGen.exe` directly.
 
 ## Install
 

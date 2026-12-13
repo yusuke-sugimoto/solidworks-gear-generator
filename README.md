@@ -28,6 +28,7 @@ SOLIDWORKS（ソリッドワークス）で、平歯車・はすば歯車（ヘ�
   - 試したのは **SOLIDWORKS for Makers の Windows 版**（Design Professional for Makers 2027 SP0、3DEXPERIENCE R2027x）だけです。
   - ほかのエディションやバージョンは試していません。動いた・動かなかったの報告は歓迎しますが、義務ではありません。
   - ブラウザー版（xDesign など）では使えません。
+  - for Makers の[公式 FAQ](https://www.solidworks.com/solution/solidworks-makers/3dexperience-solidworks-makers) には、サードパーティ製アドインとは互換性がないと書かれています。試した環境では動きましたが、メーカーのサポートは期待できません。アドインを入れず、`GearGen.exe` を直接起動しても使えます。
 
 ## インストール
 
