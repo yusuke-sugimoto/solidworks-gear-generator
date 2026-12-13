@@ -12,8 +12,13 @@
 【使うとき】
 ・作成前に、開いているファイルを保存してください。
 ・作成中は SOLIDWORKS を操作しないでください。ほかのソフトは使えます。
-・動作確認は SOLIDWORKS Design Professional for Makers 2027 SP0 だけで行っています。
+・試したのは SOLIDWORKS for Makers の Windows 版（2027 SP0）だけです。
 ・強度計算はしていません。
 
 【アンインストール】
 uninstall.bat を実行してください。作った歯車のファイルは残ります。
+
+【ライセンス】
+GNU GPL v3 またはそれ以降（LICENSE.txt、LICENSE-EXCEPTION.md）。無保証です。
+自由に使えて、報告も要りません。人に配るときは、ソースコードも同じ条件で提供してください。
+ソースコード: GitHub の solidworks-gear-generator

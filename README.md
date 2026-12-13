@@ -1,7 +1,11 @@
-# 歯車ジェネレーター for SOLIDWORKS
+# 歯車ジェネレーター for SOLIDWORKS ／ SOLIDWORKS Gear Generator
 
-SOLIDWORKS で、はすば歯車・うち歯車・遊星歯車セットまで作れる歯車ジェネレーターです。
-歯形は曲線の近似ではなく、インボリュートとトロコイドの数式（方程式駆動曲線）で描きます。
+**日本語** ｜ [English](README.en.md)
+
+SOLIDWORKS（ソリッドワークス）で、平歯車・はすば歯車（ヘリカルギア）・うち歯車（内歯車・インターナルギア）・遊星歯車（プラネタリーギア）セットを自動で作図する、無料のツールです。
+歯形は点をつないだ近似ではなく、インボリュートとトロコイドの数式（方程式駆動曲線）で描きます。作った 3D モデルは、3D プリンターやロボコンの歯車設計にも使えます。
+
+*Free and open-source involute gear generator for SOLIDWORKS: spur, helical, internal and planetary gear sets. See [README.en.md](README.en.md).*
 
 ![遊星歯車セット](docs/planetary.png)
 
@@ -20,7 +24,10 @@ SOLIDWORKS で、はすば歯車・うち歯車・遊星歯車セットまで作
 ## 動作環境
 
 - Windows 64 ビット、.NET Framework 4.8（Windows 11 には標準で入っています）
-- SOLIDWORKS。**動作を確認したのは SOLIDWORKS Design Professional for Makers 2027 SP0（3DEXPERIENCE R2027x）だけです。** ほかのバージョンで動くかは未確認です。
+- SOLIDWORKS（使いたいエディションを各自でご用意ください）
+  - 試したのは **SOLIDWORKS for Makers の Windows 版**（Design Professional for Makers 2027 SP0、3DEXPERIENCE R2027x）だけです。
+  - ほかのエディションやバージョンは試していません。動いた・動かなかったの報告は歓迎しますが、義務ではありません。
+  - ブラウザー版（xDesign など）では使えません。
 
 ## インストール
 
@@ -64,7 +71,17 @@ SOLIDWORKS の場所が違うときは、`-SwApi "...\SOLIDWORKS\api\redist"` �
 | `GearGen.Tests` | 工具での創成を数値で再現し、歯形の式と照合するテスト |
 | `installer` | インストーラー |
 
+## ライセンス
+
+[GNU GPL v3](LICENSE) またはそれ以降の版です。SOLIDWORKS と組み合わせて配布できるように、[追加の許可](LICENSE-EXCEPTION.md)を付けています。
+
+- 使うのも、改造も、商用利用も自由です。作者への連絡や報告は要りません。
+- このツールや改造版、組み込んだソフトを**配布するときは、受け取る人に同じライセンスでソースコードも提供してください。**
+- このツールで作った歯車のモデルには、GPL はかかりません。自由に使ってください。
+- 無保証です。
+
 ## その他
 
 個人が作った非公式のツールで、Dassault Systèmes とは関係ありません。SOLIDWORKS は同社の商標です。
-SOLIDWORKS for Makers で作ったファイルの利用範囲は、Makers の利用条件に従ってください。
+SOLIDWORKS 本体や、作ったファイルの利用範囲は、お使いのエディションの利用条件に従ってください。
+コードの大部分は、AI（Claude）との共同作業で書いています。

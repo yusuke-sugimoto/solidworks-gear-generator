@@ -15,6 +15,7 @@ New-Item -ItemType Directory -Force "$stage\app\icons" | Out-Null
 Copy-Item "$root\GearGen\bin\Release\net48\GearGen.exe", "$root\GearGen\bin\Release\net48\GearGen.exe.config", "$root\GearGen.AddIn\bin\Release\net48\GearGen.AddIn.dll" "$stage\app"
 Copy-Item "$root\GearGen.AddIn\icons\*.png" "$stage\app\icons"
 Copy-Item "$root\installer\*" $stage -Recurse
-if (Test-Path "$root\LICENSE") { Copy-Item "$root\LICENSE" "$stage\LICENSE.txt" }
+Copy-Item "$root\LICENSE" "$stage\LICENSE.txt"
+Copy-Item "$root\LICENSE-EXCEPTION.md" $stage
 Compress-Archive $stage "$root\dist\$name.zip" -Force
 Write-Host "作成しました: dist\$name.zip"

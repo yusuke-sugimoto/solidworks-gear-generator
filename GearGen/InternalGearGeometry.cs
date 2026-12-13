@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SOLIDWORKS との組み合わせに関する追加の許可: LICENSE-EXCEPTION.md
 using System;
 using System.Collections.Generic;
 
